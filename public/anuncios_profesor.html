@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Anuncios — Academia de Piano (Profesor)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.anuncios.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">Academia de Piano</div>
+    <ul class="nav-links">
+        <li><a href="/index.html">Inicio</a></li>
+        <li><a href="/metronomo.html">Metrónomo</a></li>
+        <li><a href="/practica.html">Práctica</a></li>
+        <li><a href="#" id="nav-salir">Salir</a></li>
+    </ul>
+</nav>
+
+<!-- HEADER -->
+<div class="page-header">
+    <p class="page-eyebrow">✦ Panel del Profesor</p>
+    <h1 class="page-title">Mis <em>Anuncios</em></h1>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+    <!-- ── FORMULARIO ──────────────────────── -->
+    <aside class="panel-form">
+        <p class="form-section-title" id="form-modo-label">✦ Nuevo Anuncio</p>
+
+        <div class="field">
+            <label>Título *</label>
+            <input type="text" id="f-titulo" maxlength="150" placeholder="Máx. 150 caracteres"
+                   oninput="document.getElementById('chars-titulo').textContent = this.value.length + '/150'">
+            <div class="char-count" id="chars-titulo">0/150</div>
+        </div>
+
+        <div class="field">
+            <label>Contenido</label>
+            <textarea id="f-contenido" placeholder="Descripción del anuncio (opcional)"></textarea>
+        </div>
+
+        <div class="field">
+            <label>Asociar a un curso (opcional)</label>
+            <select id="f-curso">
+                <option value="">— Visible para todos los alumnos —</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Fecha de expiración (opcional)</label>
+            <input type="datetime-local" id="f-expiracion">
+        </div>
+
+        <div class="field">
+            <label>Archivos adjuntos (máx. 3 — PDF, JPG, PNG, MP3, MP4 · 10 MB c/u)</label>
+            <div class="upload-zone" onclick="document.getElementById('f-archivos').click()">
+                <div class="upload-icon">📎</div>
+                <div class="upload-hint">Clic para seleccionar archivos</div>
+                <input type="file" id="f-archivos" multiple accept=".pdf,.jpg,.jpeg,.png,.mp3,.mp4">
+            </div>
+            <div class="archivos-preview" id="archivos-preview"></div>
+        </div>
+
+        <button class="btn-primary" id="btn-publicar" onclick="publicarAnuncio()">✦ Publicar Anuncio</button>
+        <button class="btn-outline" id="btn-cancelar-edicion" style="display:none" onclick="cancelarEdicion()">Cancelar edición</button>
+        <div id="form-msg"></div>
+    </aside>
+
+    <!-- ── LISTA ───────────────────────────── -->
+    <main class="panel-list">
+        <div class="list-toolbar">
+            <span class="list-count" id="list-count">— anuncios</span>
+        </div>
+        <div id="lista-anuncios">
+            <div class="empty-state">
+                <div class="empty-icon">📢</div>
+                <p class="empty-text">Cargando anuncios…</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL RESPUESTAS -->
+<div class="modal-overlay" id="modal-resp">
+    <div class="modal">
+        <button class="modal-close" onclick="cerrarModalResp()">✕</button>
+        <h2 class="modal-title">Respuestas del <em>anuncio</em></h2>
+        <div id="modal-resp-body"></div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-logo">Academia de Piano</div>
+    <div class="footer-text">© 2025 — Todos los derechos reservados</div>
+</footer>
+
+<script src="profe.js"></script>
+</body>
+</html>

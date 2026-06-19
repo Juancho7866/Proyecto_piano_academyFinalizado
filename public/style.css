@@ -428,6 +428,29 @@ nav {
     border: 1px solid rgba(201,168,76,0.12) !important;
 }
 
+/* ELIMINAR VIDEO (botón visible solo para el profesor dueño) */
+.btn-eliminar-video {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: transparent;
+    border: 1px solid rgba(180,68,85,0.6);
+    color: #e88;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-eliminar-video:hover {
+    background: #b44455;
+    color: #fff;
+    border-color: #b44455;
+}
+
 /* FOOTER */
 footer {
     border-top: 1px solid rgba(201,168,76,0.1);
@@ -466,8 +489,6 @@ footer {
     50% { opacity: 0.3; }
 }
 
-/* ... (todo tu código anterior de la sección de cursos) ... */
-
 @media (max-width: 768px) {
     nav { padding: 18px 24px; }
     .nav-links { display: none; }
@@ -475,11 +496,11 @@ footer {
     #subir-leccion { margin: 20px; padding: 28px 20px; }
     #formVideo { grid-template-columns: 1fr; }
     footer { padding: 40px 24px; flex-direction: column; text-align: center; }
-} 
+}
 
 
 
-/*  ESTILOS DEL LOGIN  */ 
+/*  ESTILOS DEL LOGIN  */
 
 
 :root {
@@ -739,3 +760,4 @@ button[type="submit"]:hover {
     .left-panel { display: none; }
     .right-panel { padding: 60px 30px; }
 }
+

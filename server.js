@@ -24,3 +24,12 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`\n Servidor corriendo en http://localhost:${PORT}\n`);
 });
+
+const metronomoRoutes = require('./modulos/metronomo/metronomo.routes');
+app.use('/metronomo', metronomoRoutes); 
+
+const anunciosRoutes = require('./modulos/anuncios/anuncios.routes');
+app.use('/api/anuncios', anunciosRoutes);
+
+const practicaRoutes = require('./modulos/practica/practica.routes');
+app.use('/practica', practicaRoutes);

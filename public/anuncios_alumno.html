@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablón de Anuncios — Academia de Piano (Alumno)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.anuncios.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">Academia de Piano</div>
+    <ul class="nav-links">
+        <li><a href="/index.html">Inicio</a></li>
+        <li><a href="/metronomo.html">Metrónomo</a></li>
+        <li><a href="/practica.html">Práctica</a></li>
+        <li><a href="#" id="nav-salir">Salir</a></li>
+    </ul>
+</nav>
+
+<!-- HEADER + FILTROS -->
+<div class="page-header alumno">
+    <div>
+        <p class="page-eyebrow">✦ Panel del Alumno</p>
+        <h1 class="page-title">Tablón de <em>Anuncios</em></h1>
+    </div>
+    <div class="filtros-bar">
+        <select id="filtro-curso" onchange="cargarAnuncios()">
+            <option value="">Todos los cursos</option>
+        </select>
+        <input type="date" id="filtro-desde" title="Desde" onchange="cargarAnuncios()">
+        <input type="date" id="filtro-hasta" title="Hasta" onchange="cargarAnuncios()">
+        <select id="filtro-adjuntos" onchange="cargarAnuncios()">
+            <option value="">Con / sin archivos</option>
+            <option value="true">Con archivos</option>
+            <option value="false">Sin archivos</option>
+        </select>
+        <button class="btn-limpiar" onclick="limpiarFiltros()">✕ Limpiar</button>
+    </div>
+</div>
+
+<!-- CONTENIDO -->
+<div class="main-content">
+    <p class="list-count" id="list-count">— anuncios</p>
+    <div id="lista-anuncios">
+        <div class="empty-state">
+            <div class="empty-icon">📢</div>
+            <p class="empty-text">Cargando anuncios…</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-logo">Academia de Piano</div>
+    <div class="footer-text">© 2025 — Todos los derechos reservados</div>
+</footer>
+
+<script src="estudiante.js"></script>
+</body>
+</html>

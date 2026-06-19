@@ -17,7 +17,8 @@
         <div class="nav-logo">Academia de Piano</div>
         <ul class="nav-links">
             <li><a href="#cursos">Cursos</a></li>
-            <li><a href="/practica.html">Práctica Interactiva</a></li> 
+            <li><a href="/metronomo.html">Metrónomo</a></li>
+            <li><a href="/practica.html">Práctica Interactiva</a></li>
             <li><a href="/login.html">Iniciar Sesión</a></li>
         </ul>
     </nav>
@@ -69,7 +70,9 @@
         <span class="form-subtitle">✦ Panel del Profesor</span>
         <form id="formVideo" enctype="multipart/form-data">
             <input type="text" id="tituloVideo" placeholder="Nombre de la lección (ej: Escala de Do)" required>
-            <input type="number" id="idCurso" placeholder="ID del Curso" required>
+            <select id="idCurso" required>
+                <option value="">-- Selecciona un curso --</option>
+            </select>
             <input type="file" id="archivoVideo" name="videoPiano" accept="video/*" required>
             <button type="submit">✦ Subir Video</button>
         </form>
@@ -213,7 +216,24 @@ if (usuarioGuardado) {
     const usuario = JSON.parse(usuarioGuardado);
     if (usuario.rol === 'profesor') {
         document.getElementById('subir-leccion').style.display = 'block';
+        cargarCursosEnSelect();
     }
+
+    // ── Link de anuncios según rol ──────────────────────────
+    const navLinks = document.querySelector('.nav-links');
+
+    if (usuario.rol === 'profesor' || usuario.rol === 'administrador') {
+        const li = document.createElement('li');
+        li.innerHTML = '<a href="/anuncios_profesor.html"> Anuncios</a>';
+        navLinks.appendChild(li);
+    }
+
+    if (usuario.rol === 'alumno') {
+        const li = document.createElement('li');
+        li.innerHTML = '<a href="/anuncios_alumno.html"> Anuncios</a>';
+        navLinks.appendChild(li);
+    }
+    // ───────────────────────────────────────────────────────
 }
 
 document.getElementById('formVideo').addEventListener('submit', async (e) => {
@@ -223,11 +243,27 @@ document.getElementById('formVideo').addEventListener('submit', async (e) => {
     formData.append('cursos_id', document.getElementById('idCurso').value);
     formData.append('videoPiano', document.getElementById('archivoVideo').files[0]);
     try {
-        const res = await fetch('/subir-video', { method: 'POST', body: formData });
+        const res = await fetch('/cursos/subir-video', { method: 'POST', body: formData });
         if (res.ok) { alert('¡Video subido con éxito!'); location.reload(); }
         else alert('Error: ' + await res.text());
     } catch { alert('Error de conexión.'); }
 });
+
+async function cargarCursosEnSelect() {
+    try {
+        const cursos = await (await fetch('/cursos')).json();
+        const select = document.getElementById('idCurso');
+        select.innerHTML = '<option value="">-- Selecciona un curso --</option>';
+        cursos.forEach(curso => {
+            const option = document.createElement('option');
+            option.value = curso.id;
+            option.textContent = `${curso.titulo} (ID: ${curso.id})`;
+            select.appendChild(option);
+        });
+    } catch (err) {
+        console.error('Error al cargar cursos en selector:', err);
+    }
+}
 
 async function cargarCursos() {
     try {
@@ -247,13 +283,20 @@ async function cargarCursos() {
                     <p style="opacity:0.4;font-size:0.8rem;">Cargando...</p>
                 </div>
             </div>`;
-            cargarLecciones(curso.id);
+            cargarLecciones(curso.id, curso.profesor_id);
         });
     } catch { document.getElementById('contenedor-cursos').innerHTML = '<p>Error al cargar los cursos.</p>'; }
 }
 
-async function cargarLecciones(id) {
+async function cargarLecciones(id, profesorId) {
     try {
+        const usuarioActual = JSON.parse(localStorage.getItem('usuario') || 'null');
+        // El botón aparece para cualquier profesor o administrador.
+        const puedeEliminar = usuarioActual && (
+            usuarioActual.rol === 'profesor' ||
+            usuarioActual.rol === 'administrador'
+        );
+
         const res = await fetch(`/cursos/lecciones/${id}`);
         if (!res.ok) throw new Error();
         const lecciones = await res.json();
@@ -261,16 +304,41 @@ async function cargarLecciones(id) {
         if (!lecciones.length) { div.innerHTML = '<p style="opacity:0.4;font-size:0.8rem;">No hay videos aún.</p>'; return; }
         div.innerHTML = '';
         lecciones.forEach(v => {
+            const btnEliminar = puedeEliminar
+                ? `<button class="btn-eliminar-video" onclick="eliminarVideo(${v.id})">🗑 Eliminar video</button>`
+                : '';
             div.innerHTML += `
             <div class="video-item">
-                <p>🎹 ${v.titulo}</p>
+                <p> ${v.titulo}</p>
                 <video controls><source src="${v.video_url}" type="video/mp4"></video>
+                ${btnEliminar}
             </div>`;
         });
     } catch { document.getElementById(`lecciones-curso-${id}`).innerHTML = 'Error al cargar videos.'; }
 }
 
+async function eliminarVideo(leccionId) {
+    if (!confirm('¿Eliminar este video? Esta acción no se puede deshacer.')) return;
+    const usuarioActual = JSON.parse(localStorage.getItem('usuario') || 'null');
+    if (!usuarioActual) return;
+    const form = new FormData();
+    form.append('usuario_id', usuarioActual.id);
+    form.append('rol', usuarioActual.rol);
+    try {
+        const res = await fetch(`/cursos/lecciones/${leccionId}`, { method: 'DELETE', body: form });
+        const data = await res.json();
+        if (res.ok) {
+            cargarCursos();
+        } else {
+            alert(data.error || 'No se pudo eliminar el video.');
+        }
+    } catch {
+        alert('Error de conexión al eliminar el video.');
+    }
+}
+
 cargarCursos();
 </script>
+<script src="auth.js"></script>
 </body>
 </html>

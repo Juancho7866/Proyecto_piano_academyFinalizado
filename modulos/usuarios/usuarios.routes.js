@@ -16,6 +16,11 @@ router.post('/registro', async (req, res) => {
         return res.status(400).json({ error: "Todos los campos son obligatorios." });
     }
 
+    const rolesValidos = ['alumno', 'profesor', 'administrador'];
+    if (!rolesValidos.includes(rol)) {
+        return res.status(400).json({ error: "Rol no válido." });
+    }
+
     try {
         // Verificar si el email ya existe
         const [existe] = await db.query('SELECT id FROM usuarios WHERE email = ?', [email]);
@@ -34,24 +39,18 @@ router.post('/registro', async (req, res) => {
 
         const nuevoId = resultado.insertId;
 
-        // Si es alumno, crear registro en tabla alumnos
+        // Crear el registro en la tabla específica del rol
         if (rol === 'alumno') {
             await db.query(
                 'INSERT INTO alumnos (usuario_id, nivel_interes) VALUES (?, ?)',
-                [nuevoId, 'principiante']
+                [nuevoId, 'Principiante']
             );
-        }
-
-        // Si es profesor, crear registro en tabla profesores
-        if (rol === 'profesor') {
+        } else if (rol === 'profesor') {
             await db.query(
                 'INSERT INTO profesores (usuario_id, especialidad, biografia) VALUES (?, ?, ?)',
                 [nuevoId, 'Piano', '']
             );
-        }
-
-        // Si es administrador, crear registro en tabla administrador
-        if (rol === 'administrador') {
+        } else if (rol === 'administrador') {
             await db.query(
                 'INSERT INTO administrador (usuario_id, cargo, puede_gestionar_cursos, puede_gestionar_usuarios) VALUES (?, ?, ?, ?)',
                 [nuevoId, 'Administrador General', 1, 1]
@@ -67,32 +66,47 @@ router.post('/registro', async (req, res) => {
 });
 
 // ─────────────────────────────────────
-// 2. LOGIN DE USUARIO
+// 2. LOGIN DE USUARIO (con selección y validación de rol)
 // ─────────────────────────────────────
 router.post('/login', async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password, rol } = req.body;
 
-    // Validación
-    if (!email || !password) {
-        return res.status(400).json({ error: "Email y contraseña son obligatorios." });
+    // Validación de campos
+    if (!email || !password || !rol) {
+        return res.status(400).json({ error: "Email, contraseña y rol son obligatorios." });
+    }
+
+    const rolesValidos = ['alumno', 'profesor', 'administrador'];
+    if (!rolesValidos.includes(rol)) {
+        return res.status(400).json({ error: "Rol no válido." });
     }
 
     try {
-        // Buscar usuario
+        // Buscar usuario por email (consulta parametrizada → sin inyección SQL)
         const [rows] = await db.query('SELECT * FROM usuarios WHERE email = ?', [email]);
         if (rows.length === 0) {
-            return res.status(401).json({ error: "Email o contraseña incorrectos." });
+            // Mensaje genérico para no revelar qué emails existen
+            return res.status(401).json({ error: "Email o contraseña inválidos." });
         }
 
         const usuario = rows[0];
 
-        // Verificar contraseña
+        // Verificar contraseña con el hash almacenado (bcrypt, nunca texto plano)
         const passwordCorrecta = await bcrypt.compare(password, usuario.password);
         if (!passwordCorrecta) {
-            return res.status(401).json({ error: "Email o contraseña incorrectos." });
+            return res.status(401).json({ error: "Email o contraseña inválidos." });
         }
 
-        // Generar token JWT
+        // Validación de coincidencia de rol.
+        // Solo llegamos aquí si el email + contraseña son correctos, así que es
+        // seguro revelarle a esta persona cuál es su rol real.
+        if (usuario.rol !== rol) {
+            return res.status(403).json({
+                error: `No puedes iniciar sesión como ${rol}. Tu rol registrado es ${usuario.rol}.`
+            });
+        }
+
+        // Generar token JWT (expira en 8 horas)
         const token = jwt.sign(
             { id: usuario.id, rol: usuario.rol },
             process.env.JWT_SECRET,

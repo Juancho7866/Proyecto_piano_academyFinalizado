@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 const db = require('../../db'); // Sube dos niveles para llegar a db.js
 
 // Configuración de Multer
@@ -60,6 +61,44 @@ router.post('/subir-video', upload.single('videoPiano'), async (req, res) => {
     } catch (error) {
         console.error("Fallo en el INSERT:", error);
         res.status(500).json({ error: "Error en la base de datos: " + error.message });
+    }
+});
+
+// 4. ELIMINAR VIDEO / LECCIÓN (cualquier profesor o administrador)
+router.delete('/lecciones/:leccionId', upload.none(), async (req, res) => {
+    const { leccionId } = req.params;
+    const { usuario_id, rol } = req.body || {};
+
+    if (!usuario_id || !rol) {
+        return res.status(400).json({ error: "Faltan datos de autenticación (usuario_id, rol)." });
+    }
+
+    // Solo profesores o administradores pueden eliminar videos.
+    if (rol !== 'profesor' && rol !== 'administrador') {
+        return res.status(403).json({ error: "No tienes permiso para eliminar videos." });
+    }
+
+    try {
+        const [rows] = await db.query(
+            'SELECT id, video_url FROM lecciones WHERE id = ?', [leccionId]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ error: "Video no encontrado." });
+        }
+        const leccion = rows[0];
+
+        // Borrar el archivo físico del video
+        if (leccion.video_url) {
+            const rutaFisica = path.join(__dirname, '../../public', leccion.video_url);
+            if (fs.existsSync(rutaFisica)) fs.unlinkSync(rutaFisica);
+        }
+
+        await db.query('DELETE FROM lecciones WHERE id = ?', [leccionId]);
+
+        res.json({ mensaje: "Video eliminado correctamente." });
+    } catch (error) {
+        console.error("Error al eliminar video:", error);
+        res.status(500).json({ error: "Error al eliminar el video: " + error.message });
     }
 });
 
